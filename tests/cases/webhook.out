@@ -1,0 +1,46 @@
+message text user=U1 group= to=U1 token=rt1 redelivery: 0 
+   text=[/Start now please] command=[start] args=[now please] postback=[]
+message text user=U2 group=G9 to=G9 token=rt2 redelivery: 0 
+   text=[hi] command=[] args=[] postback=[]
+message sticker user=U1 group= to=U1 token=rt3 redelivery: 0 
+   text=[] command=[] args=[] postback=[]
+   sticker 446/1988
+postback  user=U3 group=R5 to=R5 token=rt4 redelivery:-1 
+   text=[] command=[] args=[] postback=[action=buy&item=7]
+   a postback
+follow  user=U4 group= to=U4 token=rt5 redelivery: 0 
+   text=[] command=[] args=[] postback=[]
+message image user=U1 group= to=U1 token=rt6 redelivery: 0 
+   text=[] command=[] args=[] postback=[]
+   image m6 line
+#1 HTTP/1.1 200 OK
+  Content-Type: application/json; charset=utf-8
+  {}
+#2 HTTP/1.1 401 Unauthorized
+  Content-Type: text/plain; charset=utf-8
+  bad signature
+#3 HTTP/1.1 401 Unauthorized
+  Content-Type: text/plain; charset=utf-8
+  bad signature
+#4 HTTP/1.1 404 Not Found
+  Content-Type: text/plain; charset=utf-8
+  404 Not Found
+#5 HTTP/1.1 404 Not Found
+  Content-Type: text/plain; charset=utf-8
+  404 Not Found
+#6 HTTP/1.1 200 OK
+  Content-Type: application/json; charset=utf-8
+  {}
+#7 HTTP/1.1 200 OK
+  Content-Type: application/json; charset=utf-8
+  {}
+refused: 2  served: 7 
+after stop: 0 
+POST https://api.line.me/v2/bot/message/reply [Authorization: Bearer TEST-ACCESS-TOKEN | Content-Type: application/json]
+   {"replyToken":"rt1","messages":[{"type":"text","text":"Welcome!"}]}
+POST https://api.line.me/v2/bot/message/reply [Authorization: Bearer TEST-ACCESS-TOKEN | Content-Type: application/json]
+   {"replyToken":"rt2","messages":[{"type":"sticker","packageId":"446","stickerId":"1988"},{"type":"text","text":"Hello, group!"}]}
+POST https://api.line.me/v2/bot/message/reply [Authorization: Bearer TEST-ACCESS-TOKEN | Content-Type: application/json]
+   {"replyToken":"rt4","messages":[{"type":"text","text":"Bought item 7"}]}
+POST https://api.line.me/v2/bot/message/push [Authorization: Bearer TEST-ACCESS-TOKEN | Content-Type: application/json]
+   {"to":"U4","messages":[{"type":"text","text":"Thanks for adding me"}]}

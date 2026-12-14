@@ -1,0 +1,29 @@
+event message /menu from Tester
+nothing to send:  6 
+content [content bytes]-1 
+raw {} 200 
+error: 0  400  The request body has 1 error(s): messages[0].text May not be empty
+error: 0  400  Invalid reply token
+no answer: 0 -1  no answer
+name of nobody: []
+GET http://127.0.0.1:9/v2/bot/profile/U1
+POST http://127.0.0.1:9/v2/bot/message/reply
+   {"replyToken":"rt1","messages":[{"type":"image","originalContentUrl":"https://example.com/menu.jpg","previewImageUrl":"https://example.com/menu.jpg"},{"type":"text","text":"He said \"hi\" \\ \nไทย","quickReply":{"items":[{"type":"action","action":{"type":"message","label":"Coffee","text":"Coffee"}},{"type":"action","action":{"type":"message","label":"Tea","text":"I want tea"}},{"type":"action","action":{"type":"postback","label":"Cancel","data":"cancel","displayText":"No thanks"}},{"type":"action","action":{"type":"postback","label":"Later","data":"later"}}]}}]}
+POST http://127.0.0.1:9/v2/bot/message/push
+   {"to":"Uabc","messages":[{"type":"flex","altText":"Your order","contents":{"type":"bubble","body":{"type":"box","layout":"vertical","contents":[{"type":"text","text":"Order #7"}]}}},{"type":"image","originalContentUrl":"https://example.com/big.jpg","previewImageUrl":"https://example.com/small.jpg"}]}
+POST http://127.0.0.1:9/v2/bot/message/multicast
+   {"to":["U1","U2","U3"],"messages":[{"type":"text","text":"news"}]}
+POST http://127.0.0.1:9/v2/bot/message/broadcast
+   {"messages":[{"type":"sticker","packageId":"11537","stickerId":"52002734"}]}
+POST http://127.0.0.1:9/v2/bot/message/push
+   {"to":"Uabc","messages":[{"type":"text","text":"n1"},{"type":"text","text":"n2"},{"type":"text","text":"n3"},{"type":"text","text":"n4"},{"type":"text","text":"n5","quickReply":{"items":[{"type":"action","action":{"type":"message","label":"q1","text":"q1"}},{"type":"action","action":{"type":"message","label":"q2","text":"q2"}},{"type":"action","action":{"type":"message","label":"q3","text":"q3"}},{"type":"action","action":{"type":"message","label":"q4","text":"q4"}},{"type":"action","action":{"type":"message","label":"q5","text":"q5"}},{"type":"action","action":{"type":"message","label":"q6","text":"q6"}},{"type":"action","action":{"type":"message","label":"q7","text":"q7"}},{"type":"action","action":{"type":"message","label":"q8","text":"q8"}},{"type":"action","action":{"type":"message","label":"q9","text":"q9"}},{"type":"action","action":{"type":"message","label":"q10","text":"q10"}},{"type":"action","action":{"type":"message","label":"q11","text":"q11"}},{"type":"action","action":{"type":"message","label":"q12","text":"q12"}},{"type":"action","action":{"type":"message","label":"q13","text":"q13"}}]}}]}
+POST http://127.0.0.1:9/v2/bot/message/push
+   {"to":"Cgroup","messages":[{"type":"location","title":"Here","address":"Bangkok","latitude":13.75,"longitude":100.5}]}
+GET http://127.0.0.1:9/data/v2/bot/message/m9/content
+GET http://127.0.0.1:9/v2/bot/info
+POST http://127.0.0.1:9/v2/bot/message/push
+   {"to":"Uabc","messages":[{"type":"text","text":" "}]}
+POST http://127.0.0.1:9/v2/bot/message/reply
+   {"replyToken":"","messages":[{"type":"text","text":"late"}]}
+POST http://127.0.0.1:9/v2/bot/message/push
+   {"to":"Uabc","messages":[{"type":"text","text":"x"}]}

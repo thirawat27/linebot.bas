@@ -1,0 +1,13 @@
+reply:-1  200 
+push: 0  400  Failed to send messages
+GET /v2/bot/profile/U77 -> 200
+   authorization: Bearer NET-TOKEN
+POST /v2/bot/message/reply -> 200
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"replyToken":"rt9","messages":[{"type":"text","text":"Hello, Somchai!","quickReply":{"items":[{"type":"action","action":{"type":"message","label":"Again","text":"/hello"}}]}}]}
+POST /v2/bot/message/push -> 400
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"to":"Unknown","messages":[{"type":"text","text":"hi"}]}
+GET /quit -> 200
