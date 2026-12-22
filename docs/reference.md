@@ -16,7 +16,7 @@ the module's own and may change.
 | `LineWebhook port[, path$]` | starts a webnest server on port for `POST path$` (default `/callback`); it calls `WebQuiet` (`WebQuiet 0` after it shows each request) |
 | `LinePoll` | waits for the next event and gives -1; 0 after `LineStop`. Without a webhook: 0 when no `LineFakeEvent` is left |
 | `LineCheck` | -1 when an event is there now, else 0 at once |
-| `LineStop` | `LinePoll` gives 0 after this turn, and the server closes |
+| `LineStop` | `LinePoll` gives 0 after this turn, and the server closes. `LineWebhook` or `LineFakeEvent` after that starts again, with the events that were still waiting |
 | `LineRefused` | how many webhook requests had a signature that was not right |
 
 A `POST` to the webhook path is read only when its `X-Line-Signature` header is the Base64 of the
@@ -58,7 +58,7 @@ Up to 5 messages go out together with the next `LineReply`, `LinePush`, `LineMul
 | `LineAddSticker packageId$, stickerId$` | `{"type":"sticker",...}` |
 | `LineAddImage url$[, previewUrl$]` | `{"type":"image","originalContentUrl":...,"previewImageUrl":...}`; https, JPEG or PNG |
 | `LineAddFlex altText$, contents$` | `{"type":"flex","altText":...,"contents":contents$}`: a bubble or carousel as JSON text |
-| `LineAddJson message$` | any message object as JSON text |
+| `LineAddJson message$` | any message object as JSON text; an empty one is ignored |
 | `LineQuickReply label$[, text$]` | a quick reply button that sends `text$` (or `label$`) |
 | `LineQuickPostback label$, data$[, displayText$]` | a quick reply button that sends a postback |
 
@@ -86,7 +86,7 @@ sent again by itself after an error.
 |---|---|
 | `LineSignature(body$)` | Base64 of HMAC-SHA256 of `body$` with the channel secret |
 | `LineSignatureValid(body$, signature$)` | -1 when it matches (0 when there is no secret) |
-| `LineHmacSha256(key$, message$)` | HMAC-SHA256 (RFC 2104) as lower-case hex, on the stdlib's `Hash_Sha256`; checked against RFC 4231 |
+| `LineHmacSha256(key$, message$)` | HMAC-SHA256 (RFC 2104) as lower-case hex: webnest's `HmacSha256`; checked against RFC 4231 |
 
 ## Record mode
 

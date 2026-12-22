@@ -1,0 +1,8 @@
+events: 1000  sum: 500500 
+stopped after 1  then 0 
+again: 2
+again: 3
+stopped before the first turn: 0 
+after a new LineWebhook: 4
+requests for empty messages: 0 
+{"to":"U1","messages":[{"type":"text","text":"a","quickReply":{"items":[{"type":"action","action":{"type":"message","label":"b","text":"b"}}]}}]}

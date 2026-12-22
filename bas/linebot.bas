@@ -34,7 +34,6 @@
 '$IMPORT:'json'
 '$IMPORT:'hash'
 
-CONST lngMaxQueue = 256 ' events waiting for their turn
 CONST lngMaxRec = 512 ' requests kept in record mode
 CONST lngMaxMessages = 5 ' messages in one reply or push
 CONST lngMaxQuick = 13 ' quick reply buttons
@@ -43,8 +42,10 @@ CONST lngMaxQuick = 13 ' quick reply buttons
 DIM SHARED lngToken AS STRING, lngSecret AS STRING, lngBase AS STRING, lngDataBase AS STRING
 DIM SHARED lngPath AS STRING, lngServing AS LONG, lngStop AS LONG, lngBad AS LONG, lngNoSecret AS LONG, lngFaked AS LONG
 
-' the events waiting, and the event of this turn
-DIM SHARED lngQN AS LONG, lngQ(1 TO 256) AS STRING, lngEv AS STRING, lngCur AS INTEGER
+' the events waiting: lngQN of them, after element lngQAt; and the event of
+' this turn
+REDIM SHARED lngQ(1 TO 64) AS STRING
+DIM SHARED lngQN AS LONG, lngQAt AS LONG, lngEv AS STRING, lngCur AS INTEGER
 
 ' the last answer
 DIM SHARED lngOk AS LONG, lngError AS STRING, lngStatus AS LONG, lngAnswer AS STRING
@@ -99,7 +100,7 @@ SUB LineWebhook (port AS LONG, OPTIONAL path AS STRING = "/callback")
     IF LEFT$(lngPath, 1) <> "/" THEN lngPath = "/" + lngPath
     WebQuiet
     Web port
-    lngServing = -1
+    lngServing = -1: lngStop = 0
 END SUB
 
 ' Waits for the next event and gives -1 when it is there; 0 once LineStop
@@ -125,6 +126,7 @@ FUNCTION LineCheck%
     IF lnNext THEN LineCheck% = -1: EXIT FUNCTION
     IF lngStop THEN
         IF lngServing THEN WebClose: lngServing = 0
+        lngStop = 1 ' the loop has ended: LineFakeEvent may begin another
         EXIT FUNCTION
     END IF
     IF NOT lngServing THEN EXIT FUNCTION
@@ -414,30 +416,14 @@ END FUNCTION
 
 ' -1 when signature$ is the X-Line-Signature of body$ for the channel secret.
 FUNCTION LineSignatureValid% (body AS STRING, signature AS STRING)
-    DIM want AS STRING, i AS LONG, diff AS LONG
     LineSignatureValid% = 0
     IF lngSecret = "" OR signature = "" THEN EXIT FUNCTION
-    want = LineSignature$(body)
-    IF LEN(want) <> LEN(signature) THEN EXIT FUNCTION
-    FOR i = 1 TO LEN(want)
-        diff = diff OR (ASC(want, i) XOR ASC(signature, i))
-    NEXT
-    IF diff = 0 THEN LineSignatureValid% = -1
+    LineSignatureValid% = SafeEqual(LineSignature$(body), signature)
 END FUNCTION
 
 ' HMAC-SHA256 (RFC 2104) of message$ with key$, as lower-case hex.
 FUNCTION LineHmacSha256$ (hmacKey AS STRING, message AS STRING)
-    DIM k AS STRING, ipad AS STRING, opad AS STRING, i AS LONG, inner AS STRING
-    k = hmacKey
-    IF LEN(k) > 64 THEN k = Hex_Decode(Hash_Sha256(k))
-    k = k + STRING$(64 - LEN(k), 0)
-    ipad = SPACE$(64): opad = SPACE$(64)
-    FOR i = 1 TO 64
-        MID$(ipad, i, 1) = CHR$(ASC(k, i) XOR &H36)
-        MID$(opad, i, 1) = CHR$(ASC(k, i) XOR &H5C)
-    NEXT
-    inner = Hex_Decode(Hash_Sha256(ipad + message))
-    LineHmacSha256$ = Hash_Sha256(opad + inner)
+    LineHmacSha256$ = HmacSha256$(hmacKey, message)
 END FUNCTION
 
 '-------------------------------------------------------------------------------
@@ -492,7 +478,8 @@ END SUB
 ' object, as in the "events" array of a webhook).
 SUB LineFakeEvent (json AS STRING)
     lngFaked = -1
-    IF lngQN < lngMaxQueue THEN lngQN = lngQN + 1: lngQ(lngQN) = json
+    IF lngStop = 1 THEN lngStop = 0
+    lnQueue json
 END SUB
 
 '-------------------------------------------------------------------------------
@@ -518,34 +505,49 @@ SUB lnTakeWebhook
     IF h = 0 THEN ReplyStatus 400, "not JSON": EXIT SUB
     n = Json_Count(h, "events")
     FOR i = 0 TO n - 1
-        IF lngQN < lngMaxQueue THEN
-            lngQN = lngQN + 1
-            lngQ(lngQN) = Json_Stringify(Json_Get(h, "events[" + LTRIM$(STR$(i)) + "]"))
-        END IF
+        lnQueue Json_Stringify(Json_Get(h, "events[" + LTRIM$(STR$(i)) + "]"))
     NEXT
     Json_Free h
     ReplyJson "{}"
 END SUB
 
+' Puts an event at the end of the queue. It grows as needed: LINE was told
+' the event has arrived and does not send it again.
+SUB lnQueue (json AS STRING)
+    DIM i AS LONG
+    IF lngQAt + lngQN = UBOUND(lngQ) THEN
+        IF lngQAt > lngQN THEN
+            FOR i = 1 TO lngQN: lngQ(i) = lngQ(lngQAt + i): lngQ(lngQAt + i) = "": NEXT
+            lngQAt = 0
+        ELSE
+            REDIM _PRESERVE lngQ(1 TO UBOUND(lngQ) * 2) AS STRING
+        END IF
+    END IF
+    lngQN = lngQN + 1: lngQ(lngQAt + lngQN) = json
+END SUB
+
 ' Takes the next event of the queue as the event of this turn.
 FUNCTION lnNext%
-    DIM i AS LONG
     lnNext% = 0
     IF lngCur THEN Json_Free lngCur: lngCur = 0
     lngEv = ""
     IF lngQN = 0 OR lngStop THEN EXIT FUNCTION
-    lngEv = lngQ(1)
-    FOR i = 1 TO lngQN - 1: lngQ(i) = lngQ(i + 1): NEXT
-    lngQN = lngQN - 1
+    lngQAt = lngQAt + 1: lngQN = lngQN - 1
+    lngEv = lngQ(lngQAt): lngQ(lngQAt) = ""
+    IF lngQN = 0 THEN lngQAt = 0
     lngCur = Json_Parse(lngEv)
     IF lngCur THEN lnNext% = -1
 END FUNCTION
 
-' Adds a message to the next send (up to 5; more are dropped).
+' Adds a message to the next send (up to 5; more are dropped, and so is an
+' empty one, which would break the JSON of the others).
 SUB lnAdd (message AS STRING)
+    DIM m AS STRING
+    m = lnTrim$(message)
+    IF m = "" THEN EXIT SUB
     IF lngMsgN >= lngMaxMessages THEN EXIT SUB
     lngMsgN = lngMsgN + 1
-    lngMsg(lngMsgN) = message
+    lngMsg(lngMsgN) = m
 END SUB
 
 ' Adds a quick reply button (an action object).
@@ -563,7 +565,6 @@ FUNCTION lnMessages$
     FOR i = 1 TO lngMsgN
         m = lngMsg(i)
         IF i = lngMsgN AND lngQuick <> "" THEN
-            m = RTRIM$(m)
             m = LEFT$(m, LEN(m) - 1) + "," + lnPair("quickReply", "{" + lnPair("items", "[" + lngQuick + "]") + "}") + "}"
         END IF
         IF i > 1 THEN a = a + ","
@@ -689,23 +690,5 @@ END FUNCTION
 
 ' text as a JSON string, with its quotes.
 FUNCTION lnStr$ (text AS STRING)
-    DIM r AS STRING, i AS LONG, a AS LONG, start AS LONG
-    r = CHR$(34)
-    start = 1
-    FOR i = 1 TO LEN(text)
-        a = ASC(text, i)
-        IF a < 32 OR a = 34 OR a = 92 THEN
-            r = r + MID$(text, start, i - start)
-            SELECT CASE a
-                CASE 34: r = r + "\" + CHR$(34)
-                CASE 92: r = r + "\\"
-                CASE 10: r = r + "\n"
-                CASE 13: r = r + "\r"
-                CASE 9: r = r + "\t"
-                CASE ELSE: r = r + "\u00" + RIGHT$("0" + LCASE$(HEX$(a)), 2)
-            END SELECT
-            start = i + 1
-        END IF
-    NEXT
-    lnStr$ = r + MID$(text, start) + CHR$(34)
+    lnStr$ = JsonText$(text)
 END FUNCTION
