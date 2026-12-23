@@ -53,12 +53,27 @@ URL to `https://your-host/callback`, turn Use webhook on, and press Verify (an e
 events with a right signature: the bot answers 200). Turn off the auto-reply messages of the
 official account if the bot answers instead.
 
+## Showcase
+
+What [`offline`](examples/offline.bas) prints. It needs no token: record mode makes up the messages and shows
+what the bot would send.
+
+```text
+> /menu
+> I'd like tea
+
+What the bot sent:
+POST reply {"replyToken":"r1","messages":[{"type":"text","text":"What would you like?","quickReply":{"items":[{"type":"action","action":{"type":"message","label":"Coffee","text":"I'd like coffee"}},{"type":"action","action":{"type":"message","label":"Tea","text":"I'd like tea"}}]}}]}
+POST reply {"replyToken":"r2","messages":[{"type":"text","text":"You said: I'd like tea"}]}
+```
+
 ## Examples
 
 | | |
 |---|---|
 | [echo](examples/echo.bas) | says back text, answers a sticker with a sticker, `/menu` with a Flex card and quick replies |
 | [notify](examples/notify.bas) | pushes a message to one user, or broadcasts it, from the command line (no webhook) |
+| [offline](examples/offline.bas) | a bot without a token: record mode shows what it would send |
 
 ## The loop
 

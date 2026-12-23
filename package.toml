@@ -1,12 +1,12 @@
 [package]
 name = "linebot"
-version = "0.1.0"
+version = "0.1.1"
 description = "LINE bots as plain BASIC statements: a webhook on webnest checked with X-Line-Signature, events in a loop, replies, push, multicast and broadcast of text, stickers, images, Flex messages and quick replies, with a record mode for tests"
 license = "MIT"
 repository = "https://github.com/thirawat27/linebot.bas"
 homepage = "https://github.com/thirawat27/linebot.bas"
 keywords = ["line", "bot", "chatbot", "messaging-api", "webhook"]
-qbnex = ">=2.3.2"
+qbnex = ">=2.6.2"
 abi = 1
 
 [modules]

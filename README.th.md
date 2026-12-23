@@ -51,12 +51,26 @@ qbit install ./linebot          # หรือจากสำเนาของ 
 `https://your-host/callback` เปิด Use webhook แล้วกด Verify (LINE ส่งรายการ event ว่างพร้อมลายเซ็นถูกต้อง
 บอตตอบ 200) ถ้าให้บอตตอบแทน ควรปิดข้อความตอบกลับอัตโนมัติของบัญชีทางการ
 
+## Showcase
+
+ผลที่ [`offline`](examples/offline.bas) พิมพ์ออกมา ไม่ต้องมีโทเค็น โหมดบันทึกจะสร้างข้อความเข้าให้ และแสดงสิ่งที่บอตจะส่ง
+
+```text
+> /menu
+> I'd like tea
+
+What the bot sent:
+POST reply {"replyToken":"r1","messages":[{"type":"text","text":"What would you like?","quickReply":{"items":[{"type":"action","action":{"type":"message","label":"Coffee","text":"I'd like coffee"}},{"type":"action","action":{"type":"message","label":"Tea","text":"I'd like tea"}}]}}]}
+POST reply {"replyToken":"r2","messages":[{"type":"text","text":"You said: I'd like tea"}]}
+```
+
 ## ตัวอย่าง
 
 | | |
 |---|---|
 | [echo](examples/echo.bas) | พูดตามข้อความ ตอบสติกเกอร์ด้วยสติกเกอร์ และ `/menu` แสดงการ์ด Flex กับ quick reply |
 | [notify](examples/notify.bas) | push ข้อความถึงผู้ใช้หนึ่งคน หรือ broadcast จากบรรทัดคำสั่ง (ไม่ต้องมี webhook) |
+| [offline](examples/offline.bas) | บอตที่ไม่ต้องมีโทเค็น โหมดบันทึกแสดงสิ่งที่บอตจะส่ง |
 
 ## ลูป
 
