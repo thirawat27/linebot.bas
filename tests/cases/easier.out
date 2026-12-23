@@ -1,0 +1,11 @@
+reply:-1  200  1  no event to answer: LineReply works in the turn of an event
+message 6: more than 5 messages in one answer: the rest were dropped
+sent:-1  more than 5 messages in one answer: the rest were dropped
+{"to":"U1","messages":[{"type":"text","text":"m1"},{"type":"text","text":"m2"},{"type":"text","text":"m3"},{"type":"text","text":"m4"},{"type":"text","text":"m5"}]}
+sent:-1  more than 13 quick reply buttons: the rest were dropped
+next:-1  []
+no message: 0  no message to send: the quick reply buttons were dropped
+it's "so"
+-1 {"replyToken":"r","messages":[{"type":"flex","altText":"Menu","contents":{"type":"bubble","body":{"type":"text","text":"Today's menu"}}},{"type":"text","text":"a"}]}
+[{"a":1}] 400 it's wrong
+{'a':1}

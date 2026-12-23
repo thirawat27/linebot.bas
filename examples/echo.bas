@@ -15,12 +15,11 @@ IF Sys_Env("LINE_TOKEN") = "" OR Sys_Env("LINE_SECRET") = "" THEN PRINT "Set LIN
 LineWebhook 8080
 PRINT "Waiting for LINE on http://localhost:8080/callback. Ctrl+C ends it."
 
-q$ = CHR$(34)
 DO WHILE LinePoll
     PRINT LineEvent; " "; LineMessageType; " "; LineText
     IF LineEvent = "follow" THEN LineReply "Thanks for adding me! Send /menu."
     IF LineCommand("menu") THEN
-        card$ = "{" + q$ + "type" + q$ + ":" + q$ + "bubble" + q$ + "," + q$ + "body" + q$ + ":{" + q$ + "type" + q$ + ":" + q$ + "box" + q$ + "," + q$ + "layout" + q$ + ":" + q$ + "vertical" + q$ + "," + q$ + "contents" + q$ + ":[{" + q$ + "type" + q$ + ":" + q$ + "text" + q$ + "," + q$ + "text" + q$ + ":" + q$ + "Today's menu" + q$ + "," + q$ + "weight" + q$ + ":" + q$ + "bold" + q$ + "}]}}"
+        card$ = "{'type':'bubble','body':{'type':'box','layout':'vertical','contents':[{'type':'text','text':'Today\'s menu','weight':'bold'}]}}"
         LineAddFlex "Today's menu", card$
         LineQuickReply "Coffee", "I'd like coffee"
         LineQuickReply "Tea", "I'd like tea"

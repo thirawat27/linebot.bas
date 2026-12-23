@@ -50,7 +50,8 @@ certificate.
 ## Messages
 
 Up to 5 messages go out together with the next `LineReply`, `LinePush`, `LineMulticast` or
-`LineBroadcast`, and are gone after it; more are dropped.
+`LineBroadcast`, and are gone after it; more are dropped, and `LineError` says so (also after the
+send, with `LineOk` -1).
 
 | | |
 |---|---|
@@ -62,7 +63,13 @@ Up to 5 messages go out together with the next `LineReply`, `LinePush`, `LineMul
 | `LineQuickReply label$[, text$]` | a quick reply button that sends `text$` (or `label$`) |
 | `LineQuickPostback label$, data$[, displayText$]` | a quick reply button that sends a postback |
 
-Quick reply buttons (up to 13) go on the last message.
+Quick reply buttons (up to 13; `LineError` says when there were more) go on the last message. When
+there is no message, nothing is sent, the buttons are gone, `LineOk` is 0 and `LineError` says why.
+
+JSON given to `LineAddFlex`, `LineAddJson`, `LineCall`, `LineFakeEvent` and `LineFakeReply` may be written with `'` for `"` when it starts with `{'`
+or `[{'` (spaces may stand between): `LineAddJson "{'type':'text','text':'It\'s open'}"`. Write `\'` for a `'` inside a value; a `"`
+inside one is escaped for you. Text a user typed does not belong in it as it is: a `'` ends the
+value. All other text goes out byte for byte.
 
 ## Sending
 
@@ -76,6 +83,10 @@ Quick reply buttons (up to 13) go on the last message.
 | `LineContent(messageId$)` | the bytes of `GET {data base}/v2/bot/message/{id}/content` |
 | `LineCall(verb$, route$, json$)` | any route: `LineCall("GET", "/v2/bot/info", "")` |
 | `LineOk`, `LineError`, `LineStatus` | -1 when the last request worked; LINE's `message` (and the first of its `details`) when not; the HTTP status (-1: no answer) |
+
+Without a token (`LineToken`) nothing is asked and `LineError` says so; `LinePoll` with a webhook
+prints it once and goes on taking events (not in record mode). `LineReply` outside the turn of an
+event has no reply token: `LineError` is never `""` after it.
 
 Push, multicast and broadcast count toward the monthly message limit of the channel. Nothing is
 sent again by itself after an error.
@@ -97,7 +108,7 @@ sent again by itself after an error.
 | `LineRecordedMethod(n)`, `LineRecordedUrl(n)`, `LineRecordedHeaders(n)`, `LineRecordedBody(n)` | request n; header lines with `CHR$(10)` between |
 | `LineRecordClear` | forgets them |
 | `LineFakeReply json$[, status]` | the answer of the next request; status 0 is 200; -1 is no answer |
-| `LineFakeEvent json$` | an event for the loop, as in the `events` array of a webhook |
+| `LineFakeEvent json$` | an event for the loop, as in the `events` array of a webhook; one that is not JSON is passed over |
 
 Without a `LineFakeReply`, a profile answers `displayName` `Tester`, content answers
 `content bytes`, and the rest `{}`.

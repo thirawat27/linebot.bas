@@ -40,7 +40,7 @@ CONST lngMaxQuick = 13 ' quick reply buttons
 
 ' the channel and the webhook
 DIM SHARED lngToken AS STRING, lngSecret AS STRING, lngBase AS STRING, lngDataBase AS STRING
-DIM SHARED lngPath AS STRING, lngServing AS LONG, lngStop AS LONG, lngBad AS LONG, lngNoSecret AS LONG, lngFaked AS LONG
+DIM SHARED lngPath AS STRING, lngServing AS LONG, lngStop AS LONG, lngBad AS LONG, lngNoSecret AS LONG, lngNoToken AS LONG, lngFaked AS LONG
 
 ' the events waiting: lngQN of them, after element lngQAt; and the event of
 ' this turn
@@ -52,6 +52,7 @@ DIM SHARED lngOk AS LONG, lngError AS STRING, lngStatus AS LONG, lngAnswer AS ST
 
 ' the messages of the next reply or push, and their quick reply buttons
 DIM SHARED lngMsgN AS LONG, lngMsg(1 TO 5) AS STRING, lngQuickN AS LONG, lngQuick AS STRING
+DIM SHARED lngDropped AS STRING ' what of them was too much
 
 ' record mode
 DIM SHARED lngRec AS LONG, lngRecN AS LONG
@@ -130,6 +131,7 @@ FUNCTION LineCheck%
         EXIT FUNCTION
     END IF
     IF NOT lngServing THEN EXIT FUNCTION
+    IF lngToken = "" AND NOT lngRec AND NOT lngNoToken THEN PRINT "linebot: no channel access token (LineToken token$): nothing can be sent": lngNoToken = -1
     IF WebPoll THEN
         IF Route("POST", lngPath) THEN lnTakeWebhook
     END IF
@@ -291,12 +293,12 @@ END SUB
 ' A Flex message: contents$ is a bubble or carousel as JSON text (from the
 ' Flex Message Simulator); altText$ shows in notifications.
 SUB LineAddFlex (altText AS STRING, contents AS STRING)
-    lnAdd "{" + lnPair("type", lnStr("flex")) + "," + lnPair("altText", lnStr(altText)) + "," + lnPair("contents", contents) + "}"
+    lnAdd "{" + lnPair("type", lnStr("flex")) + "," + lnPair("altText", lnStr(altText)) + "," + lnPair("contents", lnJson$(contents)) + "}"
 END SUB
 
 ' Any message object as JSON text.
 SUB LineAddJson (message AS STRING)
-    lnAdd message
+    lnAdd lnJson$(message)
 END SUB
 
 ' A quick reply button under the last message: tapping it sends text$ (label$
@@ -320,29 +322,30 @@ END SUB
 ' Answers the event of this turn with the messages made (and text$ as one
 ' more text message when it is given). Free of charge.
 SUB LineReply (OPTIONAL text AS STRING = "")
-    DIM b AS STRING, r AS STRING
+    DIM b AS STRING
     IF text <> "" THEN LineAddText text
-    IF lngMsgN = 0 THEN EXIT SUB
+    IF lnNothing THEN EXIT SUB
     b = "{" + lnPair("replyToken", lnStr(LineReplyToken$)) + "," + lnPair("messages", lnMessages$) + "}"
-    r = lnApi("POST", "/v2/bot/message/reply", b)
+    lnPost "/v2/bot/message/reply", b
+    IF lngCur = 0 AND lngError = "" THEN lngError = "no event to answer: LineReply works in the turn of an event"
 END SUB
 
 ' Sends the messages made (and text$) to a user, group or room at any time.
 ' Counts toward the monthly message limit of the channel.
 SUB LinePush (toId AS STRING, OPTIONAL text AS STRING = "")
-    DIM b AS STRING, r AS STRING
+    DIM b AS STRING
     IF text <> "" THEN LineAddText text
-    IF lngMsgN = 0 THEN EXIT SUB
+    IF lnNothing THEN EXIT SUB
     b = "{" + lnPair("to", lnStr(toId)) + "," + lnPair("messages", lnMessages$) + "}"
-    r = lnApi("POST", "/v2/bot/message/push", b)
+    lnPost "/v2/bot/message/push", b
 END SUB
 
 ' Sends the messages made (and text$) to many users at once: their ids with
 ' commas or spaces between (up to 500).
 SUB LineMulticast (userIds AS STRING, OPTIONAL text AS STRING = "")
-    DIM b AS STRING, r AS STRING, ids AS STRING, one AS STRING, i AS LONG, c AS STRING
+    DIM b AS STRING, ids AS STRING, one AS STRING, i AS LONG, c AS STRING
     IF text <> "" THEN LineAddText text
-    IF lngMsgN = 0 THEN EXIT SUB
+    IF lnNothing THEN EXIT SUB
     FOR i = 1 TO LEN(userIds) + 1
         c = MID$(userIds, i, 1)
         IF c = "," OR c = " " OR c = "" OR c = CHR$(10) OR c = CHR$(13) OR c = CHR$(9) THEN
@@ -356,15 +359,14 @@ SUB LineMulticast (userIds AS STRING, OPTIONAL text AS STRING = "")
         END IF
     NEXT
     b = "{" + lnPair("to", "[" + ids + "]") + "," + lnPair("messages", lnMessages$) + "}"
-    r = lnApi("POST", "/v2/bot/message/multicast", b)
+    lnPost "/v2/bot/message/multicast", b
 END SUB
 
 ' Sends the messages made (and text$) to every friend of the bot.
 SUB LineBroadcast (OPTIONAL text AS STRING = "")
-    DIM r AS STRING
     IF text <> "" THEN LineAddText text
-    IF lngMsgN = 0 THEN EXIT SUB
-    r = lnApi("POST", "/v2/bot/message/broadcast", "{" + lnPair("messages", lnMessages$) + "}")
+    IF lnNothing THEN EXIT SUB
+    lnPost "/v2/bot/message/broadcast", "{" + lnPair("messages", lnMessages$) + "}"
 END SUB
 
 ' The display name of a user (from their profile; "" when it cannot be read).
@@ -386,7 +388,7 @@ END FUNCTION
 ' Calls any route of the Messaging API: LineCall("GET", "/v2/bot/info", "")
 ' gives the answer (JSON text). LineOk and LineError tell how it went.
 FUNCTION LineCall$ (verb AS STRING, route AS STRING, json AS STRING)
-    LineCall$ = lnApi(UCASE$(verb), route, json)
+    LineCall$ = lnApi(UCASE$(verb), route, lnJson$(json))
 END FUNCTION
 
 ' -1 when the last request worked.
@@ -479,7 +481,7 @@ END SUB
 SUB LineFakeEvent (json AS STRING)
     lngFaked = -1
     IF lngStop = 1 THEN lngStop = 0
-    lnQueue json
+    lnQueue lnJson$(json)
 END SUB
 
 '-------------------------------------------------------------------------------
@@ -531,12 +533,15 @@ FUNCTION lnNext%
     lnNext% = 0
     IF lngCur THEN Json_Free lngCur: lngCur = 0
     lngEv = ""
-    IF lngQN = 0 OR lngStop THEN EXIT FUNCTION
-    lngQAt = lngQAt + 1: lngQN = lngQN - 1
-    lngEv = lngQ(lngQAt): lngQ(lngQAt) = ""
-    IF lngQN = 0 THEN lngQAt = 0
-    lngCur = Json_Parse(lngEv)
-    IF lngCur THEN lnNext% = -1
+    IF lngStop THEN EXIT FUNCTION
+    DO WHILE lngQN > 0
+        lngQAt = lngQAt + 1: lngQN = lngQN - 1
+        lngEv = lngQ(lngQAt): lngQ(lngQAt) = ""
+        IF lngQN = 0 THEN lngQAt = 0
+        lngCur = Json_Parse(lngEv)
+        IF lngCur THEN lnNext% = -1: EXIT FUNCTION
+        lngEv = "" ' not JSON: the next one
+    LOOP
 END FUNCTION
 
 ' Adds a message to the next send (up to 5; more are dropped, and so is an
@@ -545,18 +550,27 @@ SUB lnAdd (message AS STRING)
     DIM m AS STRING
     m = lnTrim$(message)
     IF m = "" THEN EXIT SUB
-    IF lngMsgN >= lngMaxMessages THEN EXIT SUB
+    IF lngMsgN >= lngMaxMessages THEN lngDropped = "more than 5 messages in one answer: the rest were dropped": lngError = lngDropped: EXIT SUB
     lngMsgN = lngMsgN + 1
     lngMsg(lngMsgN) = m
 END SUB
 
 ' Adds a quick reply button (an action object).
 SUB lnAddQuick (action AS STRING)
-    IF lngQuickN >= lngMaxQuick THEN EXIT SUB
+    IF lngQuickN >= lngMaxQuick THEN lngDropped = "more than 13 quick reply buttons: the rest were dropped": lngError = lngDropped: EXIT SUB
     lngQuickN = lngQuickN + 1
     IF lngQuick <> "" THEN lngQuick = lngQuick + ","
     lngQuick = lngQuick + "{" + lnPair("type", lnStr("action")) + "," + lnPair("action", action) + "}"
 END SUB
+
+' -1 when no message was made: nothing is sent, and the quick reply buttons
+' made for it are gone too.
+FUNCTION lnNothing%
+    lnNothing% = (lngMsgN = 0)
+    IF lngMsgN > 0 OR lngQuickN = 0 THEN EXIT FUNCTION
+    lngQuickN = 0: lngQuick = "": lngDropped = ""
+    lnFail "no message to send: the quick reply buttons were dropped"
+END FUNCTION
 
 ' The messages made, as a JSON array, the quick replies on the last one;
 ' they are gone after this.
@@ -574,6 +588,19 @@ FUNCTION lnMessages$
     lnMessages$ = "[" + a + "]"
 END FUNCTION
 
+' Sends messages; LineError says when some of them were too much.
+SUB lnPost (route AS STRING, body AS STRING)
+    DIM r AS STRING
+    r = lnApi("POST", route, body)
+    IF lngOk THEN lngError = lngDropped
+    lngDropped = ""
+END SUB
+
+' A request that is not made, and why.
+SUB lnFail (why AS STRING)
+    lngOk = 0: lngStatus = -1: lngAnswer = "": lngError = why
+END SUB
+
 ' A request to a route of the Messaging API with the access token.
 FUNCTION lnApi$ (verb AS STRING, route AS STRING, body AS STRING)
     lnSend verb, lngBase + route, body
@@ -583,6 +610,7 @@ END FUNCTION
 ' One request: to the network, or kept in record mode.
 SUB lnSend (verb AS STRING, url AS STRING, body AS STRING)
     DIM hd AS STRING, h AS INTEGER, st AS LONG
+    IF lngToken = "" AND NOT lngRec THEN lnFail "no channel access token (LineToken token$)": EXIT SUB
     hd = "Authorization: Bearer " + lngToken
     IF body <> "" THEN hd = hd + CHR$(10) + "Content-Type: application/json"
     IF lngRec THEN
@@ -623,6 +651,7 @@ FUNCTION lnFakeAnswer$ (url AS STRING, st AS LONG)
         FOR i = 1 TO lngFakeN - 1: lngFake(i) = lngFake(i + 1): lngFakeSt(i) = lngFakeSt(i + 1): NEXT
         lngFakeN = lngFakeN - 1
         IF st = 0 THEN st = 200
+        IF RIGHT$(url, 8) <> "/content" THEN a = lnJson$(a)
         lnFakeAnswer$ = a
         EXIT FUNCTION
     END IF
@@ -686,6 +715,34 @@ END FUNCTION
 ' "name":value
 FUNCTION lnPair$ (pname AS STRING, value AS STRING)
     lnPair$ = lnStr(pname) + ":" + value
+END FUNCTION
+
+' JSON text from the program. Text that starts with {' or [{' is JSON written
+' with ' for " (\' for a ' inside a value); all other text stays as it is.
+FUNCTION lnJson$ (text AS STRING)
+    DIM r AS STRING, head AS STRING, i AS LONG, c AS LONG, q AS LONG
+    FOR i = 1 TO LEN(text)
+        c = ASC(text, i)
+        IF c > 32 THEN head = head + CHR$(c)
+        IF LEN(head) = 3 OR (c > 32 AND c <> 91 AND c <> 123) THEN EXIT FOR
+    NEXT
+    IF head <> "{'" AND head <> "[{'" THEN lnJson$ = text: EXIT FUNCTION
+    FOR i = 1 TO LEN(text)
+        c = ASC(text, i)
+        IF c = 92 AND q <> 0 THEN
+            i = i + 1
+            IF MID$(text, i, 1) <> "'" THEN r = r + "\"
+            r = r + MID$(text, i, 1)
+        ELSEIF q = 0 AND (c = 39 OR c = 34) THEN
+            q = c: r = r + CHR$(34)
+        ELSEIF q <> 0 AND c = q THEN
+            q = 0: r = r + CHR$(34)
+        ELSE
+            IF q = 39 AND c = 34 THEN r = r + "\"
+            r = r + CHR$(c)
+        END IF
+    NEXT
+    lnJson$ = r
 END FUNCTION
 
 ' text as a JSON string, with its quotes.

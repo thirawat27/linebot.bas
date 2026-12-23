@@ -1,0 +1,7 @@
+event: follow
+event: join
+after the loop: [] 0 
+LineCheck:-1  leave
+requests without a message: 0 
+{"to":"U1","messages":[{"type":"text","text":"hello"}]}
+{"to":"U1","messages":[{"type":"text","text":"sure?","quickReply":{"items":[{"type":"action","action":{"type":"message","label":"Yes","text":"Yes"}}]}}]}
