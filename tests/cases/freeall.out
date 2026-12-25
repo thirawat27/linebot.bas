@@ -1,0 +1,11 @@
+fake -1 5
+answer []
+event [message] -1  1 w1 {"type":"message","webhookEventId":"w1","message":{"type":"text","text":"/n 1"}}
+event [message] -1  2 w2 {"type":"message","webhookEventId":"w2","message":{"type":"text","text":"/n 2"}}
+#1 HTTP/1.1 200 OK
+  {}
+event [message] -1  3 w3 {"type":"message","webhookEventId":"w3","message":{"type":"text","text":"/n 3"}}
+event [message] -1  4 w4 {"type":"message","webhookEventId":"w4","message":{"type":"text","text":"/n 4"}}
+event []  0    5
+event []  0    null
+own value: {"a":[1,2,3],"b":[4,5,[6,7]]}

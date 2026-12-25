@@ -2,7 +2,8 @@
 
 LINE bots for [QBNex](https://github.com/thirawat27/QBNex), as plain BASIC statements: a webhook
 that checks every request's signature, events in a loop, and replies, pushes, multicasts and
-broadcasts of text, stickers, images, Flex messages and quick replies. Written entirely in QBNex
+broadcasts of text, stickers, pictures, video, buttons, carousels, Flex messages and quick replies,
+rich menus, and talks in steps. Written entirely in QBNex
 BASIC on the LINE Messaging API and [webnest](https://github.com/thirawat27/webnest): no native
 library, the same on Windows, Linux and macOS.
 
@@ -74,6 +75,8 @@ POST reply {"replyToken":"r2","messages":[{"type":"text","text":"You said: I'd l
 | [echo](examples/echo.bas) | says back text, answers a sticker with a sticker, `/menu` with a Flex card and quick replies |
 | [notify](examples/notify.bas) | pushes a message to one user, or broadcasts it, from the command line (no webhook) |
 | [offline](examples/offline.bas) | a bot without a token: record mode shows what it would send |
+| [shop](examples/shop.bas) | a coffee shop without a token: a menu card, a date picker, a talk in steps, a receipt with the total in words, a PromptPay QR code to pay it and a rich menu (with [siamtext](https://github.com/thirawat27/siamtext) and [codemark](https://github.com/thirawat27/codemark)) |
+| [remind](examples/remind.bas) | a good morning on working days and reminders that users ask for (with [clockwork](https://github.com/thirawat27/clockwork) and siamtext) |
 
 ## The loop
 
@@ -108,13 +111,71 @@ LineReply "Here you are"                       ' text$ is one more text message
 |---|---|
 | `LineReply [text$]` | answers the event of this turn (free; the token works once, within a minute) |
 | `LinePush to$[, text$]` | to a user, group or room at any time |
-| `LineMulticast "U1,U2,U3"[, text$]` | to many users |
+| `LineMulticast "U1,U2,U3"[, text$]` | to many users, however many (in parts of 500) |
+| `LineNarrowcast [text$][, most]` | to the friends that `LineTargetAge`, `LineTargetArea`, `LineTargetGender`, ... describe (module `linebot_admin`) |
 | `LineBroadcast [text$]` | to every friend of the bot |
 | `LineDisplayName(userId$)`, `LineContent(messageId$)` | a user's name; the bytes of a photo or file they sent |
 
-Push, multicast and broadcast count toward the monthly message limit of the channel.
+Push, multicast, narrowcast and broadcast count toward the monthly message limit of the channel.
 `LineCall(verb$, route$, json$)` calls any other route; `LineOk`, `LineError` and `LineStatus`
 tell how the last request went.
+
+`LineRetry 3` sends again by itself when LINE is busy or does not answer, and nobody gets a message twice.
+
+## Buttons, cards, receipts
+
+```basic
+LineAddButtons "", "What would you like?"       ' "": notifications show the same text
+LineButton LineActionMessage("Coffee")
+LineButton LineActionDate("Book a table", "book", "datetime")   ' a postback, with LinePostbackDate
+LineReply
+
+LineReceipt "RECEIPT", "Coffee shop"
+LineReceiptItem "Latte x2", "120.00"
+LineReceiptTotal "120.00"
+LinePush customer$
+
+LineFlex "Table 4 is free"                      ' or a layout of your own, line by line
+LineFlexText "Table 4", "bold xl #06C755"
+LineFlexRow "Guests", "2"
+LineFlexFooter
+LineFlexButton LineActionPostback("Book", "table=4"), "primary"
+LinePush customer$
+```
+
+There are also `LineAddCarousel`, `LineAddConfirm`, `LineAddImagemap`, `LineCard`, `LineMenu`,
+`LineAddVideo`, `LineAddLocation`, mentions (`LineMention`), quotes (`LineQuote`), emoji
+(`LineEmoji`) and sends without a sound (`LineSilent`).
+
+## A talk in steps
+
+```basic
+IF LineStep = "name" THEN
+    LineSetStep "": LineReply "Hello, " + LineText + "!"
+ELSEIF LineCommand("start") THEN
+    LineSetStep "name": LineReply "What is your name?"
+END IF
+```
+
+Every user has their own step; `LineRemember` and `LineRecall` keep other values. They last as long
+as the program runs.
+
+## A rich menu
+
+```basic
+'$IMPORT:'linebot_admin'
+...
+LineRichMenu "main", "Menu", 2500, 843
+LineRichGrid 2, 1
+LineRichButton LineActionMessage("Order")
+LineRichButton LineActionLink("Map", "https://example.com/map")
+id$ = LineRichMenuCreate("menu.png")
+IF LineOk THEN LineRichMenuDefault id$
+```
+
+Rich menus, narrowcasts, the counts of messages and friends (`LineQuota`, `LineFollowerCount`) and the
+webhook address LINE has (`LineSetWebhookUrl`) are in a module of their own, so that other bots
+compile faster. `linebot_admin` brings all of `linebot` with it.
 
 ## Tests and demos: record mode
 
@@ -128,12 +189,28 @@ PRINT LineRecordedUrl(1); " "; LineRecordedBody(1)
 ' https://api.line.me/v2/bot/message/reply {"replyToken":"...","messages":[{"type":"text","text":"Hello!"}]}
 ```
 
+`LinePretend` is record mode with a small LINE that remembers rich menus, reply tokens and the
+monthly limit; `LineFakeText "hi"` is a user who writes.
+
 The webhook still works in record mode: this package's tests send signed (and badly signed)
 requests to it over TCP in the same program, and also run the bot over real HTTP against a fake
 Messaging API on `127.0.0.1` (`LineApiBase`). `LineHmacSha256` is checked against the test
 vectors of RFC 4231.
 
-[docs/reference.md](docs/reference.md) has every statement and function.
+## Limits
+
+- One event is worked on at a time. A request to LINE holds the bot until the answer comes, 30 seconds
+  at most (five minutes for `LineSaveContent` and the picture of a rich menu); webhooks that arrive meanwhile wait.
+- The server speaks `http://` only: a proxy or tunnel in front of it has the certificate.
+- What `LineRemember` and `LineSetStep` keep, and events that still wait, are gone when the program ends.
+- LINE may send an event again. `LineIsRedelivery` tells; keep `LineEventId` when something must not
+  happen twice.
+- A webhook or an answer with more than 32,767 JSON values cannot be read.
+- Audiences, coupons, account links and LINE Login have no statements of their own; `LineCall` reaches
+  every route that takes and gives JSON on `api.line.me`.
+
+[docs/reference.md](docs/reference.md) has every statement and function, and [CHANGELOG.md](CHANGELOG.md)
+what is new.
 
 ## License
 

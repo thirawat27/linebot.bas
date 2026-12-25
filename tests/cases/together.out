@@ -1,0 +1,9 @@
+  ok    a receipt has the Thai date and amount
+  ok    the webhook server gives the QR picture to LINE
+  ok    a PNG of codemark goes to a rich menu
+  ok    a job of clockwork pushes at its time
+  ok    every user has their own talk
+  ok    text for JSON and URLs is that of webnest
+  ok    a count that cannot be one is not taken over
+
+7 tests: 7 passed (27 checks)

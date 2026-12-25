@@ -21,66 +21,34 @@ FUNCTION FsStart&
     PRINT "the test server did not start": SYSTEM 1
 END FUNCTION
 
-' Listens on port (in the server copy); it ends itself after 60 seconds.
+' Listens on port (in the server copy) with webnest, which linebot has with
+' it; it ends itself after 60 seconds.
 SUB FsListen (port AS LONG)
     fsBorn = TIMER
-    fsHost = _OPENHOST("TCP/IP:" + LTRIM$(STR$(port)))
-    IF fsHost = 0 THEN SYSTEM 1
+    WebQuiet
+    Web port
 END SUB
 
-' -1 when a whole request is there: FsMethod, FsPath, FsHeader, FsBody.
+' -1 when a request is there: fsMethod, fsPath (with its query), FsHeader,
+' fsBody.
 FUNCTION FsPoll%
-    DIM c AS LONG, i AS LONG, a AS STRING, he AS LONG, need AS LONG, p AS LONG, q AS LONG
     FsPoll% = 0
     IF TIMER - fsBorn > 60 OR TIMER < fsBorn THEN SYSTEM
-    c = _OPENCONNECTION(fsHost)
-    IF c THEN
-        FOR i = 1 TO 16
-            IF fsConn(i) = 0 THEN fsConn(i) = c: fsBuf(i) = "": EXIT FOR
-        NEXT
-        IF i > 16 THEN CLOSE c
-    END IF
-    FOR i = 1 TO 16
-        IF fsConn(i) THEN
-            GET #fsConn(i), , a
-            fsBuf(i) = fsBuf(i) + a
-            he = INSTR(fsBuf(i), CHR$(13) + CHR$(10) + CHR$(13) + CHR$(10))
-            IF he THEN
-                fsHead = LEFT$(fsBuf(i), he + 1)
-                need = VAL(FsHeader$("content-length"))
-                IF LEN(fsBuf(i)) >= he + 3 + need THEN
-                    fsBody = MID$(fsBuf(i), he + 4, need)
-                    p = INSTR(fsHead, " "): q = INSTR(p + 1, fsHead, " ")
-                    fsMethod = LEFT$(fsHead, p - 1): fsPath = MID$(fsHead, p + 1, q - p - 1)
-                    fsCur = i
-                    FsPoll% = -1
-                    EXIT FUNCTION
-                END IF
-            ELSEIF _CONNECTED(fsConn(i)) = 0 THEN
-                CLOSE fsConn(i): fsConn(i) = 0
-            END IF
-        END IF
-    NEXT
+    IF NOT WebPoll THEN EXIT FUNCTION
+    fsMethod = RequestMethod: fsPath = RequestPath: fsBody = RequestBody
+    IF QueryString <> "" THEN fsPath = fsPath + "?" + QueryString
+    FsPoll% = -1
 END FUNCTION
 
 ' A header of the request (any case); "" when missing.
 FUNCTION FsHeader$ (hname AS STRING)
-    DIM p AS LONG, q AS LONG, h AS STRING
-    h = LCASE$(fsHead)
-    p = INSTR(h, CHR$(10) + LCASE$(hname) + ":")
-    IF p = 0 THEN EXIT FUNCTION
-    p = p + LEN(hname) + 2
-    q = INSTR(p, fsHead, CHR$(13))
-    FsHeader$ = LTRIM$(MID$(fsHead, p, q - p))
+    FsHeader$ = RequestHeader(hname)
 END FUNCTION
 
 ' Writes the request to requests.log, then answers it (so the log is whole
 ' once the answer is there).
 SUB FsReply (status AS LONG, body AS STRING)
-    DIM o AS STRING, crlf AS STRING, f AS LONG
-    crlf = CHR$(13) + CHR$(10)
-    o = "HTTP/1.1 " + LTRIM$(STR$(status)) + " X" + crlf + "Content-Type: application/json" + crlf
-    o = o + "Content-Length: " + LTRIM$(STR$(LEN(body))) + crlf + "Connection: close" + crlf + crlf + body
+    DIM f AS LONG
     f = FREEFILE
     OPEN "requests.log" FOR APPEND AS #f
     PRINT #f, fsMethod; " "; fsPath; " -> "; LTRIM$(STR$(status))
@@ -88,8 +56,8 @@ SUB FsReply (status AS LONG, body AS STRING)
     IF FsHeader$("content-type") <> "" THEN PRINT #f, "   content-type: "; FsHeader$("content-type")
     IF fsBody <> "" THEN PRINT #f, "   "; fsBody
     CLOSE #f
-    PUT #fsConn(fsCur), , o
-    CLOSE fsConn(fsCur): fsConn(fsCur) = 0
+    SetStatus status
+    Reply body, "application/json"
 END SUB
 
 ' Prints requests.log.

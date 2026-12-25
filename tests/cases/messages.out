@@ -1,0 +1,49 @@
+--- video, sound, place:-1  
+{"type":"video","originalContentUrl":"https://example.com/v.mp4","previewImageUrl":"https://example.com/v.jpg","trackingId":"clip-1"}
+{"type":"video","originalContentUrl":"https://example.com/v.mp4","previewImageUrl":"https://example.com/v.jpg"}
+{"type":"audio","originalContentUrl":"https://example.com/a.m4a","duration":60000}
+{"type":"location","title":"ร้านเรา","address":"1 Rama I Road, Bangkok","latitude":13.7466,"longitude":-0.5}
+{"type":"location","title":"Zero","address":"Null Island","latitude":0,"longitude":0.00001}
+--- buttons:-1  more than 4 buttons: the rest were dropped
+{"type":"template","altText":"What would you like?","template":{"type":"buttons","text":"What would you like?","actions":[{"type":"message","label":"Coffee","text":"Coffee"},{"type":"message","label":"Tea","text":"I'd like tea"}]}}
+{"type":"template","altText":"Menu","template":{"type":"buttons","thumbnailImageUrl":"https://example.com/m.jpg","title":"Today","text":"Pick one","defaultAction":{"type":"uri","uri":"https://example.com/"},"actions":[{"type":"postback","label":"B1","data":"b=1"},{"type":"postback","label":"B2","data":"b=2"},{"type":"postback","label":"B3","data":"b=3"},{"type":"postback","label":"B4","data":"b=4"}],"imageAspectRatio":"square","imageSize":"contain"}}
+{"type":"template","altText":"Sure?","template":{"type":"confirm","text":"Sure?","actions":[{"type":"message","label":"Yes","text":"Yes"},{"type":"message","label":"No","text":"it's no"}]}}
+--- carousels:-1  
+{"type":"template","altText":"Rooms","template":{"type":"carousel","columns":[{"thumbnailImageUrl":"https://example.com/1.jpg","title":"Room 1","text":"Sea view","defaultAction":{"type":"message","label":"Room 1","text":"Room 1"},"actions":[{"type":"datetimepicker","label":"Book","data":"room=1","mode":"datetime","initial":"2026-12-31T14:00","max":"2027-12-31T23:59","min":"2026-01-01T00:00"}]},{"thumbnailImageUrl":"https://example.com/2.jpg","title":"Room 2","text":"Garden view","actions":[{"type":"datetimepicker","label":"Book","data":"room=2","mode":"date"}]}],"imageAspectRatio":"square"}}
+{"type":"template","altText":"Pictures","template":{"type":"image_carousel","columns":[{"imageUrl":"https://example.com/1.jpg","action":{"type":"message","label":"One","text":"One"}},{"imageUrl":"https://example.com/2.jpg","action":{"type":"uri","label":"Two","uri":"https://example.com/2","altUri":{"desktop":"https://example.com/pc/2"}}}]}}
+{"type":"text","text":"after them"}
+11 columns:-1  more than 10 columns: the rest were dropped 10 
+11 pictures:-1  more than 10 pictures: the rest were dropped 10 
+--- imagemap:-1  
+{"type":"imagemap","baseUrl":"https://example.com/map","altText":"A map","baseSize":{"width":1040,"height":585},"video":{"originalContentUrl":"https://example.com/v.mp4","previewImageUrl":"https://example.com/v.jpg","area":{"x":0,"y":0,"width":1040,"height":585},"externalLink":{"linkUri":"https://example.com/more","label":"More"}},"actions":[{"type":"uri","label":"Left","linkUri":"https://example.com/left","area":{"x":0,"y":0,"width":520,"height":585}},{"type":"message","text":"right","area":{"x":520,"y":0,"width":260,"height":585}},{"type":"clipboard","clipboardText":"CODE-7","area":{"x":780,"y":0,"width":260,"height":585}}]}
+--- quick replies:-1  
+{"type":"text","text":"Send me something","quickReply":{"items":[{"type":"action","imageUrl":"https://example.com/i.png","action":{"type":"camera","label":"Camera"}},{"type":"action","action":{"type":"cameraRoll","label":"Photos"}},{"type":"action","action":{"type":"location","label":"Where"}},{"type":"action","action":{"type":"datetimepicker","label":"When","data":"when","mode":"time","initial":"18:30"}},{"type":"action","action":{"type":"clipboard","label":"Copy","clipboardText":"CODE-7"}},{"type":"action","action":{"type":"postback","label":"Write","data":"w","inputOption":"openKeyboard","fillInText":"Name: "}}]}}
+-1 
+--- mention:-1  
+{"type":"textV2","text":"Hi {who} {ok} {who}, {all}! {{not}} }} {{\nไทย","substitution":{"who":{"type":"mention","mentionee":{"type":"user","userId":"U7"}},"ok":{"type":"emoji","productId":"5ac1bfd5040ab15980c9b435","emojiId":"001"},"all":{"type":"mention","mentionee":{"type":"all"}}},"quoteToken":"fake-quote-1","sender":{"name":"Cony","iconUrl":"https://example.com/cony.png"}}
+silent: true
+--- next:-1  
+{"type":"text","text":"plain {who}"}
+--- quote a sticker:-1  
+{"type":"sticker","packageId":"446","stickerId":"1988","quoteToken":"q-1","sender":{"iconUrl":"https://example.com/i.png"}}
+{"type":"text","text":"x","sender":{"iconUrl":"https://example.com/i.png"}}
+silent: true
+--- mistakes
+error: LineQuote goes before a text or a sticker
+error: {no way}: a name is 1 to 20 letters, digits and _
+error: the text has no {name} of a LineMention or LineEmoji
+{"to":"U1","messages":[{"type":"text","text":"no name here"}]}
+error: the text has no {name} of a LineMention or LineEmoji
+error: LineMention and LineEmoji go before a text
+error: LineButton goes after LineAddButtons or LineColumn
+error: LineColumn goes after LineAddCarousel
+error: LineTap goes after LineAddButtons or LineColumn
+error: LinePicture goes after LineAddPictures
+error: LineMap... goes after LineAddImagemap
+error: LineMapVideo goes after LineAddImagemap
+sent: 0 
+error: more than 5 messages in one answer: the rest were dropped
+ 5 -1 
+error: more than 5 messages in one answer: the rest were dropped
+ 0 
+of this event: [this message cannot be quoted (it has no quote token)]

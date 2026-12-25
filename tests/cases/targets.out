@@ -1,0 +1,53 @@
+--- multicast
+-1  
+requests: 3  1001 
+{"to":["U1","U2","U3","U ... ,"U500"],"messages":[{"type":"text","text":"Hello"}]}
+{"to":["U501","U502","U5 ... "U1000"],"messages":[{"type":"text","text":"Hello"}]}
+{"to":["U1001"],"message ... "U1001"],"messages":[{"type":"text","text":"Hello"}]}
+ 0  users 501 to 1000: Failed to send messages
+ 2  500 
+{"to":[],"messages":[{"type":"text","text":"x"}]}
+-1  more than 5 messages in one answer: the rest were dropped
+--- repeats
+push 429 requests: 2 -1  
+push 429 requests: 1  0  You have reached your monthly limit.
+push 500 requests: 2 -1  
+reply 500 requests: 1  0  The request couldn't be processed.
+reply 429 requests: 2 -1  no event to answer: LineReply works in the turn of an event
+push-1 requests: 2 -1  
+reply-1 requests: 1  0  no answer
+push 400 requests: 1  0  Failed to send messages
+Tester profile 503 requests: 2 -1  
+always busy: 4  0  busy
+push 500 requests: 1  0  off
+push 429 requests: 1  0  off
+--- keys
+ 36 -1 
+ 0  the retry key is not a UUID (LineNewRetryKey)
+ 0  the retry key is not a UUID (LineNewRetryKey)
+requests: 0 
+-1  
+ 409 -1  
+ 409  0  conflict
+--- narrowcast
+{"messages":[{"type":"text","text":"New!"}],"filter":{"demographic":{"type":"operator","and":[{"type":"gender","oneOf":["female"]},{"type":"age","gte":"age_20","lt":"age_40"},{"type":"area","oneOf":["th_01","th_03"]},{"type":"appType","oneOf":["ios"]},{"type":"subscriptionPeriod","lt":"day_30"}]}},"limit":{"max":100}}-1  
+{"messages":[{"type":"text","text":"x"}],"filter":{"demographic":{"type":"age","gte":"age_50"}}}-1  
+{"messages":[{"type":"text","text":"x"}],"recipient":{"type":"operator","and":[{"type":"operator","or":[{"type":"audience","audienceGroupId":5614991017776},{"type":"audience","audienceGroupId":2}]},{"type":"operator","not":{"type":"audience","audienceGroupId":3}}]}}-1  
+{"messages":[{"type":"text","text":"x"}],"recipient":{"type":"operator","not":{"type":"operator","or":[{"type":"audience","audienceGroupId":3},{"type":"audience","audienceGroupId":4}]}},"notificationDisabled":true}-1  
+{"messages":[{"type":"text","text":"x"}],"filter":{"demographic":{"type":"gender","oneOf":["male"]}}}-1  
+{"messages":[{"type":"text","text":"x"}],"limit":{"max":5}}-1  
+requests: 44 
+ 0  LineNarrowcast has no target (LineTarget...; LineBroadcast sends to everybody)
+ 0  no gender cat to send to
+ 0  age: LINE has no limit 21
+ 0  age: from a number to a larger one
+ 0  age: from a number to a larger one
+ 0  no area th_1 to send to
+ 0  no area to send to
+ 0  subscriptionPeriod: LINE has no limit 8
+ 0  an audience is a number, not my friends
+ 0  more than 10 audiences
+ 0  more than 10 targets
+ 0  a narrowcast to fewer than 0 users
+requests: 0 
+nothing to send: 0 

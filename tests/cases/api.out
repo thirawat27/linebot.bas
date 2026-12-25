@@ -1,0 +1,121 @@
+--- content
+not ready []: 0  202  the content is not ready yet: try again later
+ready:-1  200  
+-1 application/json
+ready: 0 -1 
+transcoding:-1  200  
+ready: 0 
+never: 0  200  LINE could not prepare this content
+saved:-1  200  
+-1 
+preview:-1  200  
+ 5 
+bad path: 0  200  cannot write no such folder/x.png
+gone: 0  410  Gone
+ 0 
+no message: 0 -1  no message to save
+--- repeats
+twice busy, then 500:-1  200  
+
+already sent:-1  409  
+461
+a reply is not repeated: 0  500  key []
+--- rich menu
+no file: 0 -1  no picture saved2.png
+richmenu-1:-1  200  
+default:-1  200  
+no default:-1  200  
+--- the rest
+U1,U2,U3 
+followers:-1  200  
+U1,U2
+about 2:-1  200  
+U1
+second page fails: 0  404  Not found
+webhook:-1  200  
+ 0 ERROR_STATUS_CODE
+
+strange id: 0  404  Not found
+no JSON:-1  200  
+[]
+end:-1  200  
+ 0  0 -1 -1 
+GET /v2/bot/message/busy/content -> 202
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/pic/content -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/busy/content/transcoding -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/pic/content/transcoding -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/bad/content/transcoding -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/pic/content -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/pic/content/preview -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/pic/content -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/message/gone/content -> 410
+   authorization: Bearer NET-TOKEN
+POST /v2/bot/message/push -> 429
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"to":"U1","messages":[{"type":"text","text":"x"}]}
+POST /v2/bot/message/push -> 429
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"to":"U1","messages":[{"type":"text","text":"x"}]}
+POST /v2/bot/message/push -> 500
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"to":"U1","messages":[{"type":"text","text":"x"}]}
+POST /v2/bot/message/push -> 200
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"to":"U1","messages":[{"type":"text","text":"x"}]}
+POST /v2/bot/message/push -> 409
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"to":"sent","messages":[{"type":"text","text":"x"}]}
+POST /v2/bot/message/reply -> 500
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"replyToken":"","messages":[{"type":"text","text":"x"}]}
+POST /v2/bot/richmenu -> 200
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"size":{"width":2500,"height":1686},"selected":false,"name":"m","chatBarText":"Menu","areas":[]}
+POST /v2/bot/richmenu/richmenu-1/content -> 200
+   authorization: Bearer NET-TOKEN
+   content-type: image/png
+   (the picture)
+POST /v2/bot/user/all/richmenu/richmenu-1 -> 200
+   authorization: Bearer NET-TOKEN
+DELETE /v2/bot/user/all/richmenu -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/followers/ids?limit=1000 -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/followers/ids?limit=1000&start=a%2Bb%3D -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/followers/ids?limit=1000 -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/group/Cbad/members/ids -> 200
+   authorization: Bearer NET-TOKEN
+GET /v2/bot/group/Cbad/members/ids?start=x -> 404
+   authorization: Bearer NET-TOKEN
+PUT /v2/bot/channel/webhook/endpoint -> 200
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"endpoint":"https://example.com/line"}
+POST /v2/bot/channel/webhook/test -> 200
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {}
+GET /v2/bot/profile/U%2F..%2Fx%3Fy -> 404
+   authorization: Bearer NET-TOKEN
+POST /v2/bot/message/broadcast -> 200
+   authorization: Bearer NET-TOKEN
+   content-type: application/json
+   {"messages":[{"type":"text","text":"x"}]}
+GET /quit -> 200

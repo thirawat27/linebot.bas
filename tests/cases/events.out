@@ -1,0 +1,25 @@
+memberJoined U1,U2
+memberLeft U3
+book 2026-12-31T18:30
+x []
+unsend 325708
+videoPlayComplete clip-1
+ 13.7563 100.5018
+01FZ
+file.txt 0 
+mentioned:-1 
+mentioned: 0 
+nothing: 0 []
+--- a talk in steps
+U1 : step [] name [สมชาย] n [22]
+U2 : step [] name [Ann] n [22]
+U1 C1: step [name] name [] n [22]
+U1 : step [] name [] n []
+U2 : step [] name [Ann] n [22]
+day 2026-12-31 2026-12-31 user 
+day 18:30 18:30 room R1
+--- 10001 talks
+ 1 [ 1]
+ 2 []
+ 3 [ 3]
+[ 10001]
