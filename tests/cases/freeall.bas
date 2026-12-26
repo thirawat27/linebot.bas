@@ -13,7 +13,7 @@ FOR i = 1 TO 4
 NEXT
 body = Quoted("{'events': [") + body + ", 5, null]}"
 RANDOMIZE TIMER
-LineWebhook 20000 + INT(RND * 30000)
+LineWebhook 20000 + INT(RND * 12000) ' below the ports that systems reserve
 AskBody "POST", "/callback", body, "X-Line-Signature: " + LineSignature(body) + CHR$(13) + CHR$(10)
 LineFakeText "/n 5"
 PRINT "fake "; LinePoll; LineArgs
@@ -21,9 +21,13 @@ LineReply "a": PRINT "answer ["; LineAnswerField("x"); "]"
 Json_FreeAll
 mine = Json_Parse("[[[[1,2],3],4],5]")
 t = TIMER
-DO UNTIL Pump OR ABS(TIMER - t) > 20
-    IF LineCheck THEN Turn mine
+' two events of the webhook, then its answer: it may come late, so no event is
+' taken while it is waited for
+DO UNTIL turns = 2 OR ABS(TIMER - t) > 20
+    IF LineCheck THEN Turn mine: turns = turns + 1
+    dummy = Pump
 LOOP
+DO UNTIL Pump OR ABS(TIMER - t) > 20: _DELAY 0.001: LOOP
 Show 1, ""
 DO WHILE LineCheck: Turn mine: LOOP
 PRINT "own value: "; Json_Stringify(mine)

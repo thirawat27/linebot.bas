@@ -31,7 +31,7 @@ Test "the webhook server gives the QR picture to LINE"
     WebFiles "/qr", "qr"
     LineSecret "s"
     RANDOMIZE TIMER
-    LineWebhook 20000 + INT(RND * 30000)
+    LineWebhook 20000 + INT(RND * 12000) ' below the ports that systems reserve
     AskGet "/qr/pay.png"
     AskGet "/qr/none.png"
     AskGet "/code/42" ' answered in the loop below, without a file
