@@ -29,6 +29,7 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- JSON handles are `LONG`, for the versions of QBNex after 2.7.0, which have room for 16,777,215 values: with more than 32,767 of them an `INTEGER` named the wrong one.
 - `LineContent` gave the answer of LINE as if it were the file while a long video or sound was not ready yet. Now `LineOk` is 0 and `LineError` says so.
 - Ids given to `LineDisplayName` and `LineContent` are encoded for the URL.
 - After `Json_FreeAll` in the loop, the next turn could free a JSON value of the program.

@@ -59,12 +59,12 @@ DIM SHARED lngPath AS STRING, lngServing AS LONG, lngStop AS LONG, lngBad AS LON
 
 ' the events waiting: the last lngHookN of a webhook (its JSON value, and its
 ' text), then those of LineFakeEvent: lngQN of them, after element lngQAt
-DIM SHARED lngHook AS INTEGER, lngHookN AS LONG, lngHookText AS STRING
+DIM SHARED lngHook AS LONG, lngHookN AS LONG, lngHookText AS STRING
 REDIM SHARED lngQ(1 TO 64) AS STRING
 DIM SHARED lngQN AS LONG, lngQAt AS LONG
 
 ' the event of this turn: its JSON value and text; and what was read of it
-DIM SHARED lngCur AS INTEGER, lngEv AS STRING
+DIM SHARED lngCur AS LONG, lngEv AS STRING
 DIM SHARED lngRead AS LONG, lngText AS STRING, lngCommand AS STRING, lngWho AS STRING
 
 ' the last answer
@@ -93,7 +93,7 @@ DIM SHARED lngExtra AS STRING, lngBodyType AS STRING, lngSlow AS LONG
 DIM SHARED lngRetry AS LONG, lngRetryWait AS DOUBLE, lngKey AS STRING
 
 ' more of the last answer
-DIM SHARED lngAnswerH AS INTEGER, lngAnswerBox AS INTEGER, lngNotJson AS LONG, lngRequestId AS STRING, lngType AS STRING
+DIM SHARED lngAnswerH AS LONG, lngAnswerBox AS LONG, lngNotJson AS LONG, lngRequestId AS STRING, lngType AS STRING
 DIM SHARED lngSentTo AS LONG, lngNarrowId AS STRING ' the request of the last narrowcast
 
 ' the styles of Flex parts used last, and their JSON
@@ -1345,7 +1345,7 @@ END FUNCTION
 
 ' Makes the text of one event look like a webhook with it alone.
 SUB lnWrap (json AS STRING)
-    DIM e AS INTEGER, list AS INTEGER
+    DIM e AS LONG, list AS LONG
     e = Json_Parse(json)
     IF e = 0 THEN EXIT SUB
     lngHook = Json_Object: list = Json_Array
@@ -1530,7 +1530,7 @@ END SUB
 
 ' One request: to the network, or kept in record mode.
 SUB lnSendOnce (verb AS STRING, url AS STRING, body AS STRING)
-    DIM hd AS STRING, h AS INTEGER, st AS LONG, kind AS STRING, most AS LONG
+    DIM hd AS STRING, h AS LONG, st AS LONG, kind AS STRING, most AS LONG
     lnNewAnswer
     lngRequestId = "": lngType = ""
     kind = lngBodyType
@@ -1643,7 +1643,7 @@ END FUNCTION
 
 ' A number as JSON.
 FUNCTION lnNum$ (n AS DOUBLE)
-    DIM h AS INTEGER
+    DIM h AS LONG
     h = JsonCreateNumber(n)
     lnNum$ = Json_Stringify(h)
     Json_Free h
@@ -1981,7 +1981,7 @@ END FUNCTION
 
 ' -1 when the last answer is JSON; lngAnswerH is it.
 FUNCTION lnParsed%
-    DIM h AS INTEGER
+    DIM h AS LONG
     lnParsed% = -1
     IF Json_Str(lngAnswerBox, "linebot") = "answer" THEN EXIT FUNCTION
     lngAnswerH = 0: lngAnswerBox = 0
@@ -2004,7 +2004,7 @@ END SUB
 
 ' The texts of an array of the JSON value h (or a field of each), with
 ' commas between.
-FUNCTION lnIds$ (h AS INTEGER, path AS STRING, field AS STRING)
+FUNCTION lnIds$ (h AS LONG, path AS STRING, field AS STRING)
     DIM r AS STRING, one AS STRING, i AS LONG
     FOR i = 0 TO Json_Count(h, path) - 1
         one = Json_Str(h, path + "[" + lnInt$(i) + "]" + field)
@@ -2186,7 +2186,7 @@ END SUB
 '-------------------------------------------------------------------------------
 
 FUNCTION lnPretend$ (verb AS STRING, url AS STRING, body AS STRING, st AS LONG)
-    DIM r AS STRING, q AS STRING, h AS INTEGER, p AS LONG
+    DIM r AS STRING, q AS STRING, h AS LONG, p AS LONG
     IF LEFT$(url, LEN(lngDataBase)) = lngDataBase THEN r = MID$(url, LEN(lngDataBase) + 1) ELSE r = MID$(url, LEN(lngBase) + 1)
     p = INSTR(r, "?")
     IF p THEN q = MID$(r, p + 1): r = LEFT$(r, p - 1)
@@ -2216,7 +2216,7 @@ FUNCTION lnSaysField$ (message AS STRING, property AS STRING)
 END FUNCTION
 
 ' Sends, the quota, contents. r is the route after /v2/bot/message/.
-FUNCTION lnPretendMessage$ (r AS STRING, h AS INTEGER, st AS LONG)
+FUNCTION lnPretendMessage$ (r AS STRING, h AS LONG, st AS LONG)
     DIM kind AS STRING, n AS LONG, i AS LONG, used AS LONG, cost AS LONG, a AS STRING, k AS STRING, id AS STRING
     used = VAL(lnBagGet$(lngWorld, "used"))
     kind = r
@@ -2280,7 +2280,7 @@ END FUNCTION
 
 ' Rich menus: "menu <id>" holds the menu, "picture <id>" its picture, "alias
 ' <alias>", "user <id>" and "default" the id of a menu.
-FUNCTION lnPretendMenu$ (verb AS STRING, r AS STRING, h AS INTEGER, body AS STRING, st AS LONG)
+FUNCTION lnPretendMenu$ (verb AS STRING, r AS STRING, h AS LONG, body AS STRING, st AS LONG)
     DIM s4 AS STRING, s5 AS STRING, s6 AS STRING, id AS STRING, k AS STRING, a AS STRING, i AS LONG
     s4 = lnSegment$(r, 4): s5 = lnSegment$(r, 5): s6 = lnSegment$(r, 6)
     lnPretendMenu$ = "{}"
@@ -2365,7 +2365,7 @@ FUNCTION lnWorldList$ (start AS STRING)
 END FUNCTION
 
 ' People, the bot, the webhook and the chat.
-FUNCTION lnPretendRest$ (verb AS STRING, r AS STRING, h AS INTEGER, st AS LONG)
+FUNCTION lnPretendRest$ (verb AS STRING, r AS STRING, h AS LONG, st AS LONG)
     DIM a AS STRING, s AS STRING
     s = lnSegment$(r, 5)
     SELECT CASE lnSegment$(r, 3)

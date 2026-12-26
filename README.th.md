@@ -196,7 +196,7 @@ webhook ยังทำงานในโหมดบันทึก เทส�
 - เซิร์ฟเวอร์รับได้เฉพาะ `http://` ใบรับรองต้องอยู่ที่ proxy หรือ tunnel ด้านหน้า
 - ค่าที่ `LineRemember` และ `LineSetStep` เก็บไว้ และ event ที่ยังรออยู่ จะหายไปเมื่อโปรแกรมจบ
 - LINE อาจส่ง event เดิมซ้ำ ดูได้จาก `LineIsRedelivery` ถ้ามีงานที่ห้ามทำซ้ำ ให้เก็บ `LineEventId` ไว้ตรวจ
-- อ่าน webhook หรือคำตอบที่มีค่า JSON เกิน 32,767 ค่าไม่ได้
+- QBNex 2.7.0 และเก่ากว่า อ่าน webhook หรือคำตอบที่มีค่า JSON เกิน 32,767 ค่าไม่ได้
 - audience, คูปอง, account link และ LINE Login ไม่มีคำสั่งเฉพาะ แต่ `LineCall` เรียกได้ทุก route ของ `api.line.me`
   ที่รับและตอบเป็น JSON
 

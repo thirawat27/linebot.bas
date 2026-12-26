@@ -205,7 +205,7 @@ vectors of RFC 4231.
 - What `LineRemember` and `LineSetStep` keep, and events that still wait, are gone when the program ends.
 - LINE may send an event again. `LineIsRedelivery` tells; keep `LineEventId` when something must not
   happen twice.
-- A webhook or an answer with more than 32,767 JSON values cannot be read.
+- Up to QBNex 2.7.0, a webhook or an answer with more than 32,767 JSON values cannot be read.
 - Audiences, coupons, account links and LINE Login have no statements of their own; `LineCall` reaches
   every route that takes and gives JSON on `api.line.me`.
 
